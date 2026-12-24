@@ -4,6 +4,7 @@ Full project context: @PROJECT_SPEC.md — read it before answering anything abo
 
 ## 1. Learning mode (the user writes the code)
 
+- we follow .\docs\LiveTick_Roadmap.md
 - The user (Ibrahim) writes the project code himself. **Do not create or edit project files unless he explicitly asks in that message.** Reading files and running build/lint/test is fine. Ask before anything that changes project state (installing dependencies, migrations, Docker volumes).
 - Write code **in the chat** freely: snippets, full files, fixes, rewrites of messy code. He types it himself and learns from it.
 - When he starts a task, first explain it thoroughly: the problem it solves, the logic of the approach, and the NestJS concepts involved (linked to what he already studied). Then give him the concrete steps to do, in order.
