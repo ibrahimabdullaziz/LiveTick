@@ -6,3 +6,65 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  ATTENDEE
+  ORGANIZER
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(ATTENDEE)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  events Event[]
+
+  @@map("users")
+}
+
+model Event {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  organizerId String      @map("organizer_id") @db.Uuid
+  title       String
+  description String?
+  venue       String
+  startsAt    DateTime    @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime    @map("ends_at") @db.Timestamptz(3)
+  status      EventStatus @default(DRAFT)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organizer   User         @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  ticketTypes TicketType[]
+
+  @@index([organizerId])
+  @@index([status, startsAt])
+  @@map("events")
+}
+
+model TicketType {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  eventId           String   @map("event_id") @db.Uuid
+  name              String
+  priceInCents      Int      @map("price_in_cents")
+  totalQuantity     Int      @map("total_quantity")
+  availableQuantity Int      @map("available_quantity")
+  maxPerUser        Int      @map("max_per_user")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, name])
+  @@map("ticket_types")
+}
